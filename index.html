@@ -83,7 +83,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-c69ad7878616803dda943d4997961b21.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-cb61c712ca1a7fe70a83faed8e4da2d7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -750,7 +750,7 @@ Figure&nbsp;3: spatial mean of seasonal daily smoke pm2.5 concentrations for sum
 <span id="cb11-64"><a href="#cb11-64" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_significance</span>(summer_result[[<span class="dv">2</span>]], <span class="st">"Summer significance"</span>),</span>
 <span id="cb11-65"><a href="#cb11-65" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_slope</span>(fall_result[[<span class="dv">1</span>]], <span class="st">"Fall trend"</span>),</span>
 <span id="cb11-66"><a href="#cb11-66" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_significance</span>(fall_result[[<span class="dv">2</span>]], <span class="st">"Fall significance"</span>))</span>
-<span id="cb11-67"><a href="#cb11-67" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-67"><a href="#cb11-67" aria-hidden="true" tabindex="-1"></a>plot.margin <span class="ot">=</span> <span class="fu">margin</span>(<span class="dv">6</span>, <span class="dv">8</span>, <span class="dv">8</span>, <span class="dv">6</span>)</span>
 <span id="cb11-68"><a href="#cb11-68" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> patchwork<span class="sc">::</span><span class="fu">wrap_plots</span>(</span>
 <span id="cb11-69"><a href="#cb11-69" aria-hidden="true" tabindex="-1"></a>  plots,</span>
 <span id="cb11-70"><a href="#cb11-70" aria-hidden="true" tabindex="-1"></a>  <span class="at">ncol =</span> <span class="dv">2</span>,</span>
@@ -767,7 +767,7 @@ Figure&nbsp;3: spatial mean of seasonal daily smoke pm2.5 concentrations for sum
 <img src="index_files/figure-html/fig-seasonal-trend-1.png" class="img-fluid figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-seasonal-trend-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;4: California-wide spatial mean of seasonal daily wildfire smoke <span class="math inline">\(\mathrm{PM}_{2.5}\)</span> concentrations for summer and fall, 2006-2023.
+Figure&nbsp;4: Seasonal trend of daily wildfire smoke <span class="math inline">\(\mathrm{PM}_{2.5}\)</span> concentrations for summer and fall, 2006-2023.
 </figcaption>
 </figure>
 </div>
