@@ -31,10 +31,10 @@ This study will examine long-term trends in wildfire smoke PM₂.₅ across Cali
 
 ## 2.1 Materials
 
-- Daily 10km wildfire smoke PM2.5 data, 2006-2023\
+- **Daily 10km wildfire smoke PM2.5 data, 2006-2023**\
   This machine-learning product has an overall R² of 0.63, with performance varying regionally (Childs et al., 2022). A zero prediction indicates a smoke day without elevated PM₂.₅. Data are available from the [Environmental change and Human Outcomes lab.](https://www.stanfordecholab.com/wildfire_smoke.)
 
-- Drought data
+- **Drought data**
 
   Monthly Standardized Precipitation Evapotranspiration Index (SPEI) data at 4 km resolution combine precipitation and potential evapotranspiration to characterize drought (Vicente-Serrano et al., 2010). More negative values indicate greater drought severity, while positive values indicate wetter conditions (Table 1). The SPEI data can be access through [National Integrated Drought Information](https://www.drought.gov/data-maps-tools/us-gridded-standardized-precipitation-index-spei-nclimgrid-monthly)
 
@@ -56,8 +56,12 @@ Drought ranges follow the rounded legend labels on [Drought.gov](https://www.dro
 
 ### 2.2.1 Data Clean
 
-```{r setup}
+Read daily smoke file and check attributes. The dataset `daily_smoke` covers the entire United States from 2006 to 2023. The column `grid_id_10km` contains a unique identifier for each 10-km grid cell and will be used to join the data with the GeoID shapefile.
 
+``` r
+```
+
+```{r}
 library(tidyverse)
 library(leaflet)
 library(kableExtra)
@@ -71,8 +75,6 @@ knitr::opts_chunk$set(widgetframe_widgets_dir = 'widgets' )
 # Spatial objects contain session-specific pointers; rerun these chunks.
 knitr::opts_chunk$set(cache = FALSE, message = FALSE)
 ```
-
-Read daily smoke file and check attributes. The dataset `daily_smoke` covers the entire United States from 2006 to 2023. The column `grid_id_10km` contains a unique identifier for each 10-km grid cell and will be used to join the data with the GeoID shapefile.
 
 ```{r}
 dailysmoke = readRDS("data/smokePM2pt5_predictions_daily_10km_20060101-20231231.rds")
@@ -107,14 +109,15 @@ smoke_season <- dailysmoke |>
   # Sum recorded predictions; omitted zero-smoke days add nothing to the sum.
   summarise(aggsmokePM_pred = sum(smokePM_pred, na.rm = TRUE), .groups = "drop") |>
   # Divide by all calendar days: summer = 92, fall = 91.
-  mutate(dailysmokePM_pred = aggsmokePM_pred/if_else(Season == "summer", 92, 91)) |>
+  mutate(dailysmokePM_pred = aggsmokePM_pred/if_else(Season == "summer", 92, 91))|>
   # Fill entirely absent grid-year-season combinations with zero.
-  complete(grid_id_10km = grid_ids, Year = 2006:2023, Season = c("summer", "fall"), 
-           fill = list(dailysmokePM_pred = 0))
+  complete(grid_id_10km = grid_ids, Year = 2006:2023, Season = c("summer", "fall"),
+           fill = list(dailysmokePM_pred = 0,aggsmokePM_pred = 0))
 
-print(head(smoke_season,2))
+
 saveRDS(smoke_season, "data/smoke_seasonsummerandfall.rds")
-rm(dailysmoke)
+#rm(dailysmoke)
+print(head(smoke_season,2))
 
 ```
 
@@ -138,7 +141,7 @@ CA <- sf::st_read("data/tl_2025_us_state/tl_2025_us_state.shp", quiet = TRUE) |>
 
 # Match the CRS and combine California's polygons into one boundary.
 CA_boundary <- st_union(st_transform(CA, st_crs(grid_10km)))
-sf::st_write(CA_boundary,"data/10km_grid_wgs84CA.gpkg",delete_dsn = TRUE)
+# sf::st_write(CA_boundary,"data/10km_grid_wgs84CA.gpkg")
 
 
 # Clip the joined grid to California, retaining its data columns.
@@ -223,15 +226,11 @@ for (ss in seasons) {
 
 ### 2.2.2 Trend Analysis
 
-```         
 Apply Sen's slope and the Mann-Kendall test to estimate long-term trends and assess their statistical significance by season and pixel. (Packages: trend, Kendall)
-```
 
 ### 2.2.3 Pixel-level Correlation
 
-```         
 Calculate Pearson correlation coefficients between seasonal drought indices and smoke PM2.5 time series for each pixel. (Package: stats)
-```
 
 # 3. Results
 
@@ -469,6 +468,12 @@ print(p)
 
 ## 3.4 The Association between Drought and Smoke PM2.5
 
+- Read the monthly drought index.
+
+- Calculate the mean drought index for summer and fall of each year.
+
+- Resample the 4 km drought index to match the 10 km PM2.5 grid resolution.
+
 ```{r}
 library(terra)
 drought_index <- rast("data/nclimgrid-spei-pearson-01_CA.nc")
@@ -546,6 +551,8 @@ writeRaster(drought_fall_10km, "data/SPEI_CA_fall_10km.tif", overwrite = TRUE)
 
 ```
 
+- Plot the annual variability for drought index
+
 Both seasons showed substantial interannual variability for drought index (@fig-yeartrendofdroughtindex). Notably, SPEI reached its lowest values in 2020 and 2021, indicating more severe drought conditions during these two years.
 
 ```{r}
@@ -597,6 +604,10 @@ print(p_annual)
 
 ```
 
+- Calculate the Pearson correlation between smoke PM2.5 and drought index
+
+@fig-correl shows the Pearson correlation between Smoke PM2.5 and drought index for summer and fall. Smoke PM₂.₅ and SPEI were negatively correlated across most of California in both summer and fall, indicating that drier years generally had higher smoke concentrations. Correlations were stronger and more widespread in fall, while summer showed greater spatial variation, with weaker correlations along parts of the coast and in southern California.
+
 ```{r}
 # Calculate the pixel-level personal coefficient between season pm2.5 and drought.
 # Match bands to 2006-2023 using the year at the end of each band name.
@@ -635,8 +646,6 @@ cor_summer <- pixel_pearson(summer, drought_summer_10km)
 cor_fall <- pixel_pearson(fall, drought_fall_10km)
 
 ```
-
-@fig-correl shows the Pearson correlation between PM2.5 and drought index for summer and fall. Smoke PM₂.₅ and SPEI were negatively correlated across most of California in both summer and fall, indicating that drier years generally had higher smoke concentrations. Correlations were stronger and more widespread in fall, while summer showed greater spatial variation, with weaker correlations along parts of the coast and in southern California.
 
 ```{r}
 #| label: fig-correl
@@ -690,9 +699,9 @@ ggsave("data/PM25_SPEI_correlation.png", p, width = 10, height = 6, dpi = 300, b
 
 This project analyzed trends in summer and fall wildfire smoke PM₂.₅ concentrations from 2006 to 2023 and examined their association with drought conditions. There are several main findings.
 
-Summer and fall smoke PM₂.₅ concentrations showed substantial year-to-year variation from 2016 onward, with peaks in 2020 and 2021. Northwestern and central California showed the strongest increasing trends in smoke PM₂.₅ during both seasons, while Southern California experienced smaller increases.
+Summer and fall smoke PM₂.₅ concentrations showed substantial year-to-year variation from 2016 onward, **with peaks in 2020 and 2021**. Northwestern and central California showed the strongest increasing trends in smoke PM₂.₅ during both seasons, while Southern California experienced smaller increases.
 
-Drought conditions generally became more severe, particularly in 2020 and 2021. Smoke PM₂.₅ concentrations and SPEI were negatively correlated across most of California in both seasons, indicating that drier years generally had higher smoke concentrations. Correlations were stronger and more widespread in fall, while summer showed greater spatial variation, with weaker correlations along parts of the coast and in Southern California.
+Drought conditions generally **became more severe**, particularly in 2020 and 2021. Smoke PM₂.₅ concentrations and SPEI were negatively correlated across most of California in both seasons, indicating that **drier years generally had higher smoke concentrations**. Correlations were stronger and more widespread in fall, while summer showed greater spatial variation, with weaker correlations along parts of the coast and in Southern California.
 
 # 5. References
 
