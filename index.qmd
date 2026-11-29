@@ -382,7 +382,7 @@ names(fall_result) <- c("Sen_slope", "MK_pvalue")
 
 ```{r}
 #| label: fig-seasonal-trend
-#| fig-cap: 'California-wide spatial mean of seasonal daily wildfire smoke $\mathrm{PM}_{2.5}$ concentrations for summer and fall, 2006-2023.'
+#| fig-cap: 'Seasonal trend of daily wildfire smoke $\mathrm{PM}_{2.5}$ concentrations for summer and fall, 2006-2023.'
 
 
 # Plot the summer and fall trend
@@ -451,7 +451,7 @@ plots <- list(
   plot_significance(summer_result[[2]], "Summer significance"),
   plot_slope(fall_result[[1]], "Fall trend"),
   plot_significance(fall_result[[2]], "Fall significance"))
-
+plot.margin = margin(6, 8, 8, 6)
 p <- patchwork::wrap_plots(
   plots,
   ncol = 2,
