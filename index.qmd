@@ -1,7 +1,6 @@
 ---
-title: "The trend of SMOKE-PM2.5 and its association with drought"
+title: "Seasonal Trend in Wildfire Smoke PM2.5 in California and its association with Drought"
 author: Yongli Tang
-subtitle: 'Seasonal Trend in Wildfire Smoke PM2.5 in California and its association with Drought'
 format:
   html:
     toc: true
@@ -25,7 +24,7 @@ Fine particulate matter (PM2.5) from wildfire smoke is an important contributor 
 
 Drought is a potential influence on the seasonal patterns of wildfire smoke. By reducing vegetation and fuel moisture, drought can create conditions favorable for wildfire activity and associated smoke emissions. Wang et al. (2022) found that increasing summer PM₂.₅ concentrations in the northwestern United States were primarily driven by increases in total carbonaceous aerosols, with stronger trends under drought conditions. This suggests that drought may play an important role in shaping long-term changes in smoke-related PM₂.₅.
 
-This study will [examine long-term trends in wildfire smoke PM₂.₅ across California during summer and fall ]{style="color:red"}, the primary seasons of wildfire activity. Furthermore, this study will also [examine the associations between drought conditions and smoke-related PM₂.₅]{style="color:red"}, identifying their spatial patterns across California.
+This study will [examine long-term trends in wildfire smoke PM₂.₅ across California during summer and fall]{style="color:red"}, the primary seasons of wildfire activity. Furthermore, this study will also [examine the associations between drought conditions and smoke-related PM₂.₅]{style="color:red"}, identifying their spatial patterns across California.
 
 # 2. Materials and methods
 
@@ -54,9 +53,19 @@ Drought ranges follow the rounded legend labels on [Drought.gov](https://www.dro
 
 ## 2.2 Methods
 
-### 2.2.1 Data Clean
+### 2.2.1 Data Clean - Smoke PM2.5 data
 
-Read daily smoke file and check attributes. The dataset `daily_smoke` covers the entire United States from 2006 to 2023. The column `grid_id_10km` contains a unique identifier for each 10-km grid cell and will be used to join the data with the GeoID shapefile.
+- Read daily smoke file (rds file)
+
+  > - The `daily_smoke` dataset covers the entire United States from 2006 to 2023.
+  >
+  > - The `grid_id_10km` column contains a unique identifier for each 10-km grid cell and will be used to join the dataset with the GeoID shapefile..
+
+- Calculate the annual mean smoke PM2.5 concentrations for summer and fall.
+
+- Clip the data to the California and Merge it with the grid geometry
+
+- Convert the seasonal mean smoke data into raster format.
 
 ```{r}
 library(tidyverse)
@@ -69,7 +78,7 @@ library(lubridate)
 library(tidyr)
 
 knitr::opts_chunk$set(widgetframe_widgets_dir = 'widgets' ) 
-# Spatial objects contain session-specific pointers; rerun these chunks.
+# Spatial objects contain session-specific pointers; rerun these chunk
 knitr::opts_chunk$set(cache = FALSE, message = FALSE)
 ```
 
@@ -218,14 +227,94 @@ for (ss in seasons) {
     pm25_season,
     output_file,
     overwrite = TRUE)}
+```
+
+### 2.2.2 Data Clean - Drought index
+
+- Read the monthly drought index.
+- Calculate the mean drought index for summer and fall of each year.
+- Resample the 4 km drought index to match the 10 km PM2.5 grid resolution.
+
+```{r}
+library(terra)
+drought_index <- rast("data/nclimgrid-spei-pearson-01_CA.nc")
+dates <- time(drought_index)
+years <- as.integer(format(dates, "%Y"))
+months <- as.integer(format(dates, "%m"))
+
+# cat("Date range:", range(dates), "\n")
+# cat("Month range:", range(months), "\n")
+get_seasonal_spei <- function(season_months, season_name) {
+  idx <- which(years %in% 2006:2023 & months %in% season_months)
+  for (y in 2006:2023) {
+    observed <- months[idx][years[idx] == y]
+    if (!identical(sort(observed), as.integer(season_months))) {
+      stop(sprintf("Missing or duplicate months: %s %d", season_name, y))
+    }
+  }
+  result <- tapp(drought_index[[idx]], index = years[idx], fun = mean, na.rm = TRUE)
+  names(result) <- paste0("SPEI_", season_name, "_", 2006:2023)
+  return(result)
+}
+
+# Average June–August and September–November for each year.
+drought_summer <- get_seasonal_spei(6:8, "summer")
+drought_fall <- get_seasonal_spei(9:11, "fall")
+# print(drought_summer)
+# print('--------------------')
+# print(drought_fall)
+
+# Save 18 annual bands for each season, covering 2006-2023.
+writeRaster(drought_summer, "data/SPEI_CA_summer.tif", overwrite = TRUE)
+writeRaster(drought_fall, "data/SPEI_CA_fall.tif", overwrite = TRUE)
+```
+
+```{r}
+library(terra)
+# The season mean drought index above has a spatial resolution of 4km, whereas our # PM2.5 data has a spatial resolution of 10km. Now, re sample the drought index to # the resolution of pm2.5.
+
+# Read seasonal rasters.
+summer <- rast("data/PM25_CA_summer.tif")
+fall <- rast("data/PM25_CA_fall.tif")
+drought_summer <- rast("data/SPEI_CA_summer.tif")
+drought_fall <- rast("data/SPEI_CA_fall.tif")
+
+# Match the CRS, resolution, extent and alignment of each PM2.5 grid.
+align_drought <- function(drought, pm25) {
+  target <- pm25[[1]]
+  if (crs(drought) == "" || crs(target) == "") {
+    stop("Missing CRS information.")
+  }
+  # cat("Same CRS:", same.crs(drought, target), "\n")
+  if (same.crs(drought, target)) {
+    result <- resample(drought, target, method = "average")
+  } else {
+    result <- project(drought, target, method = "average")
+  }
+  names(result) <- names(drought)
+  stopifnot(compareGeom(result[[1]], target, res = TRUE))
+  return(result)
+}
+
+drought_summer_10km <- align_drought(drought_summer, summer)
+drought_fall_10km <- align_drought(drought_fall, fall)
+
+# Check the resulting grids.
+# print(drought_summer_10km)
+# print(drought_fall_10km)
+# print(rbind(PM25 = res(summer), SPEI = res(drought_summer_10km)))
+
+# Save the aligned seasonal rasters.
+writeRaster(drought_summer_10km, "data/SPEI_CA_summer_10km.tif", overwrite = TRUE)
+writeRaster(drought_fall_10km, "data/SPEI_CA_fall_10km.tif", overwrite = TRUE)
 
 ```
 
-### 2.2.2 Trend Analysis
+### 2.2.3 Trend Analysis
 
-Apply Sen's slope and the Mann-Kendall test to estimate long-term trends and assess their statistical significance by season and pixel. (Packages: trend, Kendall)
+Apply Sen's slope (Sen, 1968) and the Mann-Kendall test (Mann, 1945) to estimate long-term trends and assess their statistical significance by season and pixel. (Packages:
 
-### 2.2.3 Pixel-level Correlation
+### 2.2.4 Pixel-level Correlation
 
 Calculate Pearson correlation coefficients between seasonal drought indices and smoke PM2.5 time series for each pixel. (Package: stats)
 
@@ -279,9 +368,9 @@ print(p_mean)
 
 ## 3.2 Overall Annual Temporary Trends in Smoke PM2.5
 
-As shown in @fig-annual-seasonal-means, California-wide seasonal mean daily wildfire smoke PM₂.₅ concentrations were generally low before 2016, except for a summer peak in 2008 that coincided with widespread lightning-triggered fires.
+As shown in @fig-annual-seasonal-means, seasonal mean daily wildfire smoke PM₂.₅ concentrations across California were generally low before 2016, except for a summer peak in 2008 associated with widespread lightning-triggered fires.
 
-Variability increased during 2017-2021, with the highest fall concentration in 2020 (15.70 µg/m³) and the highest summer concentration in 2021 (10.64 µg/m³). These peaks coincided with major wildfire activity, including the August Complex and Creek fires in 2020 and the Dixie and Caldor fires in 2021. Drought, extreme heat, and reduced snowpack likely helped create conditions favorable for severe wildfire activity in 2021. The Concentrations declined sharply in 2022-2023, highlighting the influence of episodic high-smoke years.
+Variability increased during 2017-2021, with the highest fall concentration in 2020 (15.70 µg/m³) and the highest summer concentration in 2021 (10.64 µg/m³). These peaks coincided with major wildfire activity, including the August Complex and Creek fires in 2020 (Safford et al., 2022) and the Dixie and Caldor fires in 2021 (Brown et al., 2023). Drought, extreme heat, and reduced snowpack likely contributed to severe wildfire conditions in 2021. Concentrations declined sharply in 2022–2023, highlighting the episodic nature of high-smoke years.
 
 ```{r}
 #| label: fig-annual-seasonal-means
@@ -465,89 +554,6 @@ print(p)
 
 ## 3.4 The Association between Drought and Smoke PM2.5
 
-- **Read the monthly drought index.**
-
-- **Calculate the mean drought index for summer and fall of each year.**
-
-- **Resample the 4 km drought index to match the 10 km PM2.5 grid resolution.**
-
-```{r}
-library(terra)
-drought_index <- rast("data/nclimgrid-spei-pearson-01_CA.nc")
-dates <- time(drought_index)
-years <- as.integer(format(dates, "%Y"))
-months <- as.integer(format(dates, "%m"))
-
-# cat("Date range:", range(dates), "\n")
-# cat("Month range:", range(months), "\n")
-get_seasonal_spei <- function(season_months, season_name) {
-  idx <- which(years %in% 2006:2023 & months %in% season_months)
-  for (y in 2006:2023) {
-    observed <- months[idx][years[idx] == y]
-    if (!identical(sort(observed), as.integer(season_months))) {
-      stop(sprintf("Missing or duplicate months: %s %d", season_name, y))
-    }
-  }
-  result <- tapp(drought_index[[idx]], index = years[idx], fun = mean, na.rm = TRUE)
-  names(result) <- paste0("SPEI_", season_name, "_", 2006:2023)
-  return(result)
-}
-
-# Average June–August and September–November for each year.
-drought_summer <- get_seasonal_spei(6:8, "summer")
-drought_fall <- get_seasonal_spei(9:11, "fall")
-# print(drought_summer)
-# print('--------------------')
-# print(drought_fall)
-
-# Save 18 annual bands for each season, covering 2006-2023.
-writeRaster(drought_summer, "data/SPEI_CA_summer.tif", overwrite = TRUE)
-writeRaster(drought_fall, "data/SPEI_CA_fall.tif", overwrite = TRUE)
-
-
-```
-
-```{r}
-library(terra)
-# The season mean drought index above has a spatial resolution of 4km, whereas our # PM2.5 data has a spatial resolution of 10km. Now, re sample the drought index to # the resolution of pm2.5.
-
-# Read seasonal rasters.
-summer <- rast("data/PM25_CA_summer.tif")
-fall <- rast("data/PM25_CA_fall.tif")
-drought_summer <- rast("data/SPEI_CA_summer.tif")
-drought_fall <- rast("data/SPEI_CA_fall.tif")
-
-# Match the CRS, resolution, extent and alignment of each PM2.5 grid.
-align_drought <- function(drought, pm25) {
-  target <- pm25[[1]]
-  if (crs(drought) == "" || crs(target) == "") {
-    stop("Missing CRS information.")
-  }
-  # cat("Same CRS:", same.crs(drought, target), "\n")
-  if (same.crs(drought, target)) {
-    result <- resample(drought, target, method = "average")
-  } else {
-    result <- project(drought, target, method = "average")
-  }
-  names(result) <- names(drought)
-  stopifnot(compareGeom(result[[1]], target, res = TRUE))
-  return(result)
-}
-
-drought_summer_10km <- align_drought(drought_summer, summer)
-drought_fall_10km <- align_drought(drought_fall, fall)
-
-# Check the resulting grids.
-# print(drought_summer_10km)
-# print(drought_fall_10km)
-# print(rbind(PM25 = res(summer), SPEI = res(drought_summer_10km)))
-
-# Save the aligned seasonal rasters.
-writeRaster(drought_summer_10km, "data/SPEI_CA_summer_10km.tif", overwrite = TRUE)
-writeRaster(drought_fall_10km, "data/SPEI_CA_fall_10km.tif", overwrite = TRUE)
-
-```
-
 - **Plot the annual variability of drought index**
 
 Both seasons showed substantial interannual variability for drought index (@fig-yeartrendofdroughtindex). Notably, SPEI reached its lowest values in 2020 and 2021, indicating more severe drought conditions during these two years.
@@ -709,3 +715,11 @@ Childs, M. L., Li, J., Wen, J., Heft-Neal, S., Driscoll, A., Wang, S., Gould, C.
 Wang, Y., Wang, J., Wang, Y., & Li, W. (2022). Drought Impacts on PM2.5 Composition and Amount Over the US During 1988–2018. *Journal of Geophysical Research: Atmospheres*, *127*(24), e2022JD037677. https://doi.org/10.1029/2022JD037677
 
 Vicente-Serrano, S. M., Beguería, S., & López-Moreno, J. I. (2010). A Multiscalar Drought Index Sensitive to Global Warming: The Standardized Precipitation Evapotranspiration Index. *Journal of Climate*, *23*(7), 1696–1718. <https://doi.org/10.1175/2009JCLI2909.1>
+
+Mann, H. B. (1945). Nonparametric tests against trend. *Econometrica, 13*(3), 245–259.
+
+Sen, P. K. (1968). Estimates of the regression coefficient based on Kendall's tau. *Journal of the American Statistical Association, 63*(324), 1379–1389.
+
+Safford, H. D., Paulson, A. K., Steel, Z. L., Young, D. J. N., & Wayman, R. B. (2022). The 2020 California fire season: A year like no other, a return to the past or a harbinger of the future? *Global Ecology and Biogeography*, *31*(10), 2005–2025. <https://doi.org/10.1111/geb.13498>
+
+Brown, P. T., Hanley, H., Mahesh, A., Reed, C., Strenfel, S. J., Davis, S. J., Kochanski, A. K., & Clements, C. B. (2023). Climate warming increases extreme daily wildfire growth risk in California. *Nature*, *621*(7980), 760–766. <https://doi.org/10.1038/s41586-023-06444-3>
