@@ -493,10 +493,20 @@ if (!is.finite(slope_limit) || slope_limit == 0) slope_limit <- 1
 # Common map theme.
 map_theme <- theme_void(base_size = 11) +
   theme(
-    plot.title = element_text(face = "bold", size = 12, hjust = 0.5),
-    plot.margin = margin(6, 10, 6, 10),
+    plot.title = element_text(
+      face = "bold",
+      size = 12,
+      hjust = 0.5,
+      margin = margin(b = 15)
+    ),
+    plot.title.position = "plot",
+    plot.margin = margin(
+      t = 15, r = 25, b = 15, l = 25,
+      unit = "pt"
+    ),
     legend.title = element_text(face = "bold", size = 10),
-    legend.text = element_text(size = 9))
+    legend.text = element_text(size = 9)
+  )
 
 # Plot Sen's slope.
 plot_slope <- function(x, title) {
@@ -545,11 +555,16 @@ p <- patchwork::wrap_plots(
   plots,
   ncol = 2,
   byrow = TRUE,
-  guides = "collect") &
-  theme(legend.position = "bottom", legend.box = "vertical",
-        plot.margin = margin(10, 15, 10, 15))
+  guides = "collect"
+) +
+  plot_layout(widths = c(1, 1)) &
+  theme(
+    legend.position = "bottom",
+    legend.box = "vertical"
+  )
+
 print(p)
-# ggsave("data/PM25_CA_trend_2x2.png", p, width = 10, height = 10, dpi = 300, bg = "white")
+# ggsave("data/PM25_CA_trend_2x2.png", p, width = 14, height = 10, dpi = 300, bg = "white")
 
 ```
 
@@ -673,12 +688,22 @@ names(cor_seasons) <- c("Summer", "Fall")
 p <- ggplot() +
   geom_spatraster(data = cor_seasons) +
   facet_wrap(vars(factor(lyr, levels = c("Summer", "Fall"))), nrow = 1) +
-  scale_fill_viridis_c(
-  option = "magma",
+ scale_fill_gradientn(
+  colours = c(
+    "#67001F",  # -1.0: deep red
+    "#B2182B",  # -0.7: dark red
+    "#D6604D",  # -0.5: red
+    "#FDDBC7",  # -0.3: very light red
+    "#FFFFFF",  #  0.0: white
+    "#92C5DE",  #  0.1: light blue
+    "#2166AC"   #  0.2: dark blue
+  ),
+  values = scales::rescale(c(-1, -0.7, -0.5,-0.3, 0, 0.1, 0.2)),
   limits = c(-1, 0.2),
   breaks = c(-1, -0.8, -0.6, -0.4, -0.2, 0, 0.2),
   na.value = "transparent",
-  name = "Pearson's r")+
+  name = "Pearson's r"
+)+
   coord_sf(datum = NA) +
   labs(title = expression("Seasonal smoke " * plain(PM)[2.5] * "–SPEI correlation (2006-2023)")) +
   theme_void() +
