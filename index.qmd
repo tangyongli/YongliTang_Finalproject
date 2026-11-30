@@ -540,13 +540,14 @@ plots <- list(
   plot_significance(summer_result[[2]], "Summer significance"),
   plot_slope(fall_result[[1]], "Fall trend"),
   plot_significance(fall_result[[2]], "Fall significance"))
-plot.margin = margin(6, 8, 8, 6)
+
 p <- patchwork::wrap_plots(
   plots,
   ncol = 2,
   byrow = TRUE,
   guides = "collect") &
-  theme(legend.position = "bottom", legend.box = "vertical")
+  theme(legend.position = "bottom", legend.box = "vertical",
+        plot.margin = margin(10, 15, 10, 15))
 print(p)
 # ggsave("data/PM25_CA_trend_2x2.png", p, width = 10, height = 10, dpi = 300, bg = "white")
 
