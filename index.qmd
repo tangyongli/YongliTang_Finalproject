@@ -690,9 +690,9 @@ p <- ggplot() +
   facet_wrap(vars(factor(lyr, levels = c("Summer", "Fall"))), nrow = 1) +
  scale_fill_gradientn(
   colours = c(
-    "#67001F",  # -1.0: deep red
-    "#B2182B",  # -0.7: dark red
-    "#D6604D",  # -0.5: red
+    "#67001F",
+    "#D73027",  # -1.0: deep red
+    "#FCAE91",  # -0.7: dark red
     "#FDDBC7",  # -0.3: very light red
     "#FFFFFF",  #  0.0: white
     "#92C5DE",  #  0.1: light blue
