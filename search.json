@@ -1,19 +1,5 @@
 [
   {
-    "objectID": "about.html",
-    "href": "about.html",
-    "title": "About",
-    "section": "",
-    "text": "This site is for the finial project in Geo511"
-  },
-  {
-    "objectID": "data/Readme.html",
-    "href": "data/Readme.html",
-    "title": "Data Folder",
-    "section": "",
-    "text": "Data Folder\nPlace any data needed by your analysis in this folder. Please do not store large files here. Then read in any data using the ‘data’ path. For example, read_csv(\"data/data.csv\")."
-  },
-  {
     "objectID": "index.html",
     "href": "index.html",
     "title": "Seasonal Trend in Wildfire Smoke PM2.5 in California and its association with Drought",
@@ -61,5 +47,19 @@
     "title": "Seasonal Trend in Wildfire Smoke PM2.5 in California and its association with Drought",
     "section": "3.4 The Association between Drought and Smoke PM2.5",
     "text": "3.4 The Association between Drought and Smoke PM2.5\n\nPlot the annual variability of drought index\n\nBoth seasons showed substantial interannual variability for drought index (Figure 5). Notably, SPEI reached its lowest values in 2020 and 2021, indicating more severe drought conditions during these two years.\n\n\nShow Code\nlibrary(terra)\nlibrary(dplyr)\nlibrary(ggplot2)\n\nget_annual_mean &lt;- function(r, season) {\n  layer_years &lt;- as.integer(stringr::str_extract(names(r), \"[0-9]{4}$\"))\n  if (anyNA(layer_years) || anyDuplicated(layer_years)) {\n    stop(\"Each raster band must end with a unique four-digit year.\")\n  }\n  x &lt;- terra::global(r, fun = \"mean\", na.rm = TRUE)\n  tibble::tibble(Year = layer_years, Mean_SPEI = x$mean, Season = season)\n}\n\nannual_spei &lt;- bind_rows(\n  get_annual_mean(drought_summer_10km, \"Summer\"),\n  get_annual_mean(drought_fall_10km, \"Fall\")\n) |&gt;\n  mutate(Season = factor(Season, levels = c(\"Summer\", \"Fall\"))) |&gt;\n  arrange(Season, Year)\n\np_annual &lt;- ggplot(\n  annual_spei,\n  aes(x = Year, y = Mean_SPEI, color = Season, linetype = Season, shape = Season)) +\n  geom_hline(yintercept = 0, color = \"grey50\", linetype = \"dotted\") +\n  geom_line(linewidth = 0.9) +\n  geom_point(size = 2.2) +\n  scale_color_manual(values = c(\"Summer\" = \"#D55E00\", \"Fall\" = \"#0072B2\")) +\n  scale_x_continuous(breaks = sort(unique(c(\n    seq(min(annual_spei$Year), max(annual_spei$Year), by = 2),\n    max(annual_spei$Year)\n  )))) +\n  labs(\n    title = \"Annual Variation in Seasonal SPEI\",\n    x = \"Year\",\n    y = \"California-wide mean SPEI\"\n  ) +\n  theme_minimal(base_size = 12) +\n  theme(\n    plot.title = element_text(face = \"bold\"),\n    legend.position = \"top\",\n    panel.grid.minor = element_blank())\n\nprint(p_annual)\n\n\n\n\n\n\n\n\nFigure 5: Mean drought index from 2006 to 2023 for summer and fall in California\n\n\n\n\n\n\nCalculate the Pearson correlation between smoke PM2.5 and drought index\n\nFigure 6 shows the Pearson correlation between Smoke PM2.5 and drought index for summer and fall. Smoke PM₂.₅ and SPEI were negatively correlated across most of California in both summer and fall, indicating that drier years generally had higher smoke concentrations. Correlations were stronger and more widespread in fall, while summer showed greater spatial variation, with weaker correlations along parts of the coast and in southern California.\n\n\nShow Code\n# Calculate the pixel-level personal coefficient between season pm2.5 and drought.\n# Match bands to 2006-2023 using the year at the end of each band name.\nmatch_years &lt;- function(r) {\n  years &lt;- as.integer(sub(\".*([0-9]{4})$\", \"\\\\1\", names(r)))\n  if (anyNA(years) || anyDuplicated(years) || !all(2006:2023 %in% years)) {\n    stop(\"Check band names: each band must end with a unique year covering 2006–2023.\")\n  }\n  return(r[[match(2006:2023, years)]])\n}\n\n# Calculate the temporal Pearson correlation at each pixel.\npixel_pearson &lt;- function(pm25, drought) {\n  pm25 &lt;- match_years(pm25)\n  drought &lt;- match_years(drought)\n  stopifnot(compareGeom(pm25, drought, lyrs = TRUE, crs = TRUE, res = TRUE))\n  n &lt;- nlyr(pm25)\n\n  result &lt;- app(c(pm25, drought), fun = function(v) {\n    x &lt;- v[seq_len(n)]\n    y &lt;- v[n + seq_len(n)]\n    valid &lt;- is.finite(x) & is.finite(y)\n    x &lt;- x[valid]\n    y &lt;- y[valid]\n    # Return NA for fewer than 3 paired years or constant values.\n    if (length(x) &lt; 3 || sd(x) == 0 || sd(y) == 0) {\n      return(NA_real_)\n    }\n    return(cor(x, y, method = \"pearson\"))\n  })\n  names(result) &lt;- \"Pearson_r\"\n  return(result)\n}\n\ncor_summer &lt;- pixel_pearson(summer, drought_summer_10km)\ncor_fall &lt;- pixel_pearson(fall, drought_fall_10km)\n\n\n\n\n\n\n\n\n\n\nFigure 6: Pixel-wise Pearson correlation between PM₂.₅ and drought index during summer and #fall, 2006-2023."
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "This site is for the finial project in Geo511"
+  },
+  {
+    "objectID": "data/Readme.html",
+    "href": "data/Readme.html",
+    "title": "Data Folder",
+    "section": "",
+    "text": "Data Folder\nPlace any data needed by your analysis in this folder. Please do not store large files here. Then read in any data using the ‘data’ path. For example, read_csv(\"data/data.csv\")."
   }
 ]
