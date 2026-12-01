@@ -312,7 +312,7 @@ writeRaster(drought_fall_10km, "data/SPEI_CA_fall_10km.tif", overwrite = TRUE)
 
 ### 2.2.3 Trend Analysis
 
-Apply Sen's slope (Sen, 1968) and the Mann-Kendall test (Mann, 1945) to estimate long-term trends and assess their statistical significance by season and pixel. (Packages:
+Apply Sen's slope (Sen, 1968) and the Mann-Kendall test (Mann, 1945) to estimate long-term trends and assess their statistical significance by season and pixel. (Packages:trend)
 
 ### 2.2.4 Pixel-level Correlation
 
