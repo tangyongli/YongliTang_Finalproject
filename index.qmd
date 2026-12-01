@@ -738,18 +738,18 @@ This project analyzed trends in summer and fall wildfire smoke PM₂.₅ concent
 
 # 5. References
 
-Balch, J. K., Bradley, B. A., Abatzoglou, J. T., Nagy, R. C., Fusco, E. J., & Mahood, A. L. (2017). Human-started wildfires expand the fire niche across the United States. *Proceedings of the National Academy of Sciences*, *114*(11), 2946–2951. https://doi.org/10.1073/pnas.1617394114
+Balch, J. K., Bradley, B. A., Abatzoglou, J. T., Nagy, R. C., Fusco, E. J., & Mahood, A. L. (2017). Human-started wildfires expand the fire niche across the United States. *Proceedings of the National Academy of Sciences*, *114*(11), 2946-2951. https://doi.org/10.1073/pnas.1617394114
 
-Childs, M. L., Li, J., Wen, J., Heft-Neal, S., Driscoll, A., Wang, S., Gould, C. F., Qiu, M., Burney, J., & Burke, M. (2022). Daily Local-Level Estimates of Ambient Wildfire Smoke PM2.5 for the Contiguous US. *Environmental Science & Technology*, *56*(19), 13607–13621. <https://doi.org/10.1021/acs.est.2c02934>
+Childs, M. L., Li, J., Wen, J., Heft-Neal, S., Driscoll, A., Wang, S., Gould, C. F., Qiu, M., Burney, J., & Burke, M. (2022). Daily Local-Level Estimates of Ambient Wildfire Smoke PM2.5 for the Contiguous US. *Environmental Science & Technology*, *56*(19), 13607-13621. <https://doi.org/10.1021/acs.est.2c02934>
 
 Wang, Y., Wang, J., Wang, Y., & Li, W. (2022). Drought Impacts on PM2.5 Composition and Amount Over the US During 1988–2018. *Journal of Geophysical Research: Atmospheres*, *127*(24), e2022JD037677. https://doi.org/10.1029/2022JD037677
 
-Vicente-Serrano, S. M., Beguería, S., & López-Moreno, J. I. (2010). A Multiscalar Drought Index Sensitive to Global Warming: The Standardized Precipitation Evapotranspiration Index. *Journal of Climate*, *23*(7), 1696–1718. <https://doi.org/10.1175/2009JCLI2909.1>
+Vicente-Serrano, S. M., Beguería, S., & López-Moreno, J. I. (2010). A Multiscalar Drought Index Sensitive to Global Warming: The Standardized Precipitation Evapotranspiration Index. *Journal of Climate*, *23*(7), 1696-1718. <https://doi.org/10.1175/2009JCLI2909.1>
 
-Mann, H. B. (1945). Nonparametric tests against trend. *Econometrica, 13*(3), 245–259.
+Mann, H. B. (1945). Nonparametric tests against trend. *Econometrica, 13*(3), 245-259.
 
-Sen, P. K. (1968). Estimates of the regression coefficient based on Kendall's tau. *Journal of the American Statistical Association, 63*(324), 1379–1389.
+Sen, P. K. (1968). Estimates of the regression coefficient based on Kendall's tau. *Journal of the American Statistical Association, 63*(324), 1379-1389.
 
-Safford, H. D., Paulson, A. K., Steel, Z. L., Young, D. J. N., & Wayman, R. B. (2022). The 2020 California fire season: A year like no other, a return to the past or a harbinger of the future? *Global Ecology and Biogeography*, *31*(10), 2005–2025. <https://doi.org/10.1111/geb.13498>
+Safford, H. D., Paulson, A. K., Steel, Z. L., Young, D. J. N., & Wayman, R. B. (2022). The 2020 California fire season: A year like no other, a return to the past or a harbinger of the future? *Global Ecology and Biogeography*, *31*(10), 2005-2025. <https://doi.org/10.1111/geb.13498>
 
-Brown, P. T., Hanley, H., Mahesh, A., Reed, C., Strenfel, S. J., Davis, S. J., Kochanski, A. K., & Clements, C. B. (2023). Climate warming increases extreme daily wildfire growth risk in California. *Nature*, *621*(7980), 760–766. <https://doi.org/10.1038/s41586-023-06444-3>
+Brown, P. T., Hanley, H., Mahesh, A., Reed, C., Strenfel, S. J., Davis, S. J., Kochanski, A. K., & Clements, C. B. (2023). Climate warming increases extreme daily wildfire growth risk in California. *Nature*, *621*(7980), 760-766. <https://doi.org/10.1038/s41586-023-06444-3>
